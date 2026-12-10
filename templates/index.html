@@ -1,13 +1,24 @@
 {% extends "layout.html" %}
 
 {% block content %}
-<div class="container-fluid">
-  <h1>UDL-ICO</h1>
-
-  <div class="text-center">
-  <img src="{{ url_for('static', filename='img/logo.png') }}" alt="Logo" class="img-fluid" width="200" />
-  </div>
-  <p>{{ mensaje }}</p>
-  <p>Dulce Fernanda Verdin Delgado</p>
-</div>
+<main class="container py-4">
+  <section class="card shadow-sm border-0 mx-auto text-center" style="max-width: 700px;">
+    <div class="card-body p-4 p-md-5">
+      <h1>UDL-ICO</h1>
+      <img
+        src="{{ url_for('static', filename='img/logo.png') }}"
+        alt="Logo de UDL-ICO"
+        class="img-fluid my-3"
+        width="200">
+      <p class="mx-auto">{{ mensaje }}</p>
+      <p class="text-success font-weight-bold" role="status">
+        Estado de conexión: {{ estado_conexion }}
+      </p>
+      <p>Dulce Fernanda Verdin Delgado</p>
+      <a href="{{ url_for('verificar_conexion') }}" class="btn btn-primary mt-3">
+        Cerrar conexión con la base de datos
+      </a>
+    </div>
+  </section>
+</main>
 {% endblock %}

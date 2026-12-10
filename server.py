@@ -1,32 +1,40 @@
-from flask import Flask, redirect, render_template, url_for
-from modelo.conexion.conexiondb import ConexionBD
+import logging
 
+from conexionbd import ConexionBD
+from flask import Flask, redirect, render_template, url_for
+
+logging.basicConfig(level=logging.INFO)
 app = Flask(__name__)
 
 
 def renderizar_inicio():
     conexion_bd = ConexionBD()
-    if not conexion_bd.conectar():
-        return (
-            render_template(
-                "errorbd.html",
-                titulo="Sin conexión",
-                mensaje="No se pudo conectar a la base de datos.",
-            ),
-            503,
-        )
+    try:
+        if not conexion_bd.conectar():
+            return redirect(url_for("verificar_conexion"))
 
-    conexion_bd.desconectar()
-    return render_template(
-        "index.html",
-        titulo="Flask",
-        mensaje="Bienvenido a la website de UDL-ICO",
-    )
+        return render_template(
+            "index.html",
+            titulo="Prueba de conexión",
+            mensaje="Estamos probando la conexión a bases de datos desde Flask",
+            estado_conexion="Conexión activa",
+        )
+    finally:
+        conexion_bd.desconectar()
 
 
 @app.route("/")
 def home():
     return renderizar_inicio()
+
+
+@app.route("/verificar-conexion")
+def verificar_conexion():
+    return render_template(
+        "verificar_conexion.html",
+        titulo="Sin conexión",
+        estado_conexion="Desconectado",
+    )
 
 
 @app.route("/servicios")
@@ -46,7 +54,13 @@ def productos():
 
 @app.route("/conectar_bd", methods=["POST"])
 def conectar_bd():
-    return redirect(url_for("home"))
+    conexion_bd = ConexionBD()
+    try:
+        if conexion_bd.conectar():
+            return redirect(url_for("home"))
+        return redirect(url_for("verificar_conexion"))
+    finally:
+        conexion_bd.desconectar()
 
 
 if __name__ == "__main__":
